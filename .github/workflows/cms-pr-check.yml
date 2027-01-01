@@ -1,88 +1,30 @@
 name: CMS PR check
 
-# 對發給 main 的 CMS 投稿 PR：驗證內容、建置網站，通過後自動合併。
-#
-# 安全設計：使用 pull_request_target，在 main 的程式碼上執行（有 secret、不需要核准）。
-# 因此絕對不能 checkout PR 的程式碼。只做兩件事：
-#   1. 從 PR 讀取「被改動的檔案內容」（當作純資料）
-#   2. 把這些內容檔覆蓋到 main 的工作目錄，用 main 的腳本驗證與建置
-# PR 只能改 src/content/ 與 public/images/uploads/，其他檔案一律拒絕。
+# 對所有發給 main 的 PR 執行內容驗證與建置。
+# 這個 workflow 不使用任何 secret，對 fork 的 PR 是安全的。
 on:
-  pull_request_target:
+  pull_request:
     branches: [main]
-    types: [opened, synchronize, reopened]
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
-  check-and-merge:
+  check:
     runs-on: ubuntu-latest
-    env:
-      GH_TOKEN: ${{ github.token }}
-      REPO: ${{ github.repository }}
-      PR: ${{ github.event.pull_request.number }}
-      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
     steps:
-      # 只 checkout main（受信任的程式碼），不 checkout PR
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.repository.default_branch }}
-
-      - name: Verify PR only changes content files
-        id: files
-        run: |
-          set -euo pipefail
-          gh api --paginate "repos/$REPO/pulls/$PR/files" \
-            --jq '.[] | [.filename, .status] | @tsv' > changed.tsv
-          if [ ! -s changed.tsv ]; then echo "PR 沒有改動任何檔案"; exit 1; fi
-          BAD=$(cut -f1 changed.tsv | grep -vE '^(src/content/|public/images/uploads/)' || true)
-          if [ -n "$BAD" ]; then
-            echo "PR 含有不允許的檔案，拒絕："; echo "$BAD"; exit 1
-          fi
-          # 只保留 YAML 內容檔（圖片直接覆蓋，不需要驗證）
-          grep -E '^src/content/.*\.ya?ml' changed.tsv | grep -v $'\tremoved$' | cut -f1 > content-files.txt || true
-          echo "content files:"; cat content-files.txt || true
-
-      - name: Fetch PR content files as data
-        run: |
-          set -euo pipefail
-          OUT="$RUNNER_TEMP/pr-content"
-          rm -rf "$OUT" && mkdir -p "$OUT"
-          # 只把 PR 的 commit 拉進來當資料讀取，不 checkout、不執行
-          git fetch --no-tags origin "pull/$PR/head:pr-head"
-          while read -r f; do
-            [ -z "$f" ] && continue
-            rel="${f#src/content/}"
-            mkdir -p "$OUT/$(dirname "$rel")"
-            git show "pr-head:$f" > "$OUT/$rel"
-          done < content-files.txt
-          find "$OUT" -type f | sed "s|$OUT/||" || true
 
       - uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
 
-      - name: Install dependencies (main)
+      - name: Install dependencies
         run: npm ci
 
-      - name: Validate PR content (main's validator)
-        env:
-          CONTENT_DIR: ${{ runner.temp }}/pr-content
+      - name: Validate content
         run: node scripts/validate-content.mjs
 
-      - name: Overlay PR content and build (main's build)
-        run: |
-          set -euo pipefail
-          if [ -d "$RUNNER_TEMP/pr-content" ]; then
-            cp -R "$RUNNER_TEMP/pr-content/." src/content/
-          fi
-          npm run build
-
-      - name: Merge PR
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh pr merge "$PR" --repo "$REPO" --squash --match-head-commit "$HEAD_SHA"
+      - name: Build site
+        run: npm run build
