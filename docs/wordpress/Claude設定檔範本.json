@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "sumi-tuan-wordpress": {
+      "command": "請填入 MCP Adapter 外掛說明文件指定的啟動指令",
+      "args": [],
+      "env": {
+        "WP_SITE_URL": "https://你的網域",
+        "WP_USERNAME": "你的 WordPress 使用者名稱",
+        "WP_APP_PASSWORD": "在這裡貼上應用程式密碼（只存在你自己的電腦上，不要分享此檔案）"
+      }
+    }
+  }
+}

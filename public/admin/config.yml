@@ -246,3 +246,28 @@ collections:
                   - { label: "是否兩欄排列", name: "grid", widget: "boolean", default: false, required: false }
                   - { label: "項目", name: "items", widget: "list" }
           - { label: "底部示意提醒", name: "footnote", widget: "text" }
+
+  # 可由後台新增的自訂頁面，每頁存成 src/content/extra/<網址代號>.md
+  - name: "extra"
+    label: "自訂頁面（可新增）"
+    folder: "src/content/extra"
+    create: true
+    extension: "md"
+    format: "frontmatter"
+    slug: "{{fields.slug}}"
+    summary: "{{title}}"
+    fields:
+      - label: "網址代號（英文小寫與連字號，例如 transport，網址會是 /transport.html）"
+        name: "slug"
+        widget: "string"
+        pattern: ['^[a-z0-9]+(-[a-z0-9]+)*$', "只能用小寫英文、數字與連字號"]
+      - { label: "頁面標題", name: "title", widget: "string" }
+      - { label: "導覽列文字（可留空，預設用頁面標題）", name: "nav_label", widget: "string", required: false }
+      - { label: "顯示在頁首導覽列", name: "show_in_nav", widget: "boolean", default: true }
+      - { label: "顯示在頁尾導覽列", name: "show_in_footer", widget: "boolean", default: false }
+      - { label: "導覽排序（數字小的在前，預設 100）", name: "order", widget: "number", value_type: "int", default: 100, required: false }
+      - { label: "小標（可留空）", name: "kicker", widget: "string", required: false }
+      - { label: "瀏覽器標題（可留空）", name: "meta_title", widget: "string", required: false }
+      - { label: "搜尋結果描述（可留空）", name: "meta_description", widget: "text", required: false }
+      - { label: "頁面簡介（可留空）", name: "intro", widget: "text", required: false }
+      - { label: "內容", name: "body", widget: "markdown" }

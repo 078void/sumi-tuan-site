@@ -1,7 +1,9 @@
 ---
 import { getEntry } from 'astro:content';
+import { extraPageNavItems } from '../lib/nav';
 
 const { data: site } = await getEntry('site', 'settings');
+const footerNav = [...site.footer_nav, ...(await extraPageNavItems('show_in_footer'))];
 ---
 
 <footer class="site-footer">
@@ -17,7 +19,7 @@ const { data: site } = await getEntry('site', 'settings');
 			<p class="footer-nav-title">{site.footer_nav_title}</p>
 			<ul>
 				{
-					site.footer_nav.map((item) => (
+					footerNav.map((item) => (
 						<li>
 							<a href={item.link} class="footer-link">{item.label}</a>
 						</li>

@@ -1,7 +1,9 @@
 ---
 import { getEntry } from 'astro:content';
+import { navWithExtraPages } from '../lib/nav';
 
 const { data: site } = await getEntry('site', 'settings');
+const nav = await navWithExtraPages(site.nav);
 const currentPath = Astro.url.pathname;
 
 // 首頁可能是 "/" 或 "/index.html"
@@ -18,7 +20,7 @@ const isActive = (link: string) =>
 			</a>
 			<ul class="desktop-tabs">
 				{
-					site.nav.map((item) => (
+					nav.map((item) => (
 						<li>
 							<a
 								href={item.link}
@@ -35,7 +37,7 @@ const isActive = (link: string) =>
 		<nav class="mobile-tabs" aria-label="頁面連結">
 			<ul class="mobile-tabs-row">
 				{
-					site.nav.map((item) => (
+					nav.map((item) => (
 						<li>
 							<a
 								href={item.link}

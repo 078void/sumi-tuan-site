@@ -1,0 +1,31 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+
+// 後台新增的自訂頁面，使用通用版型
+export async function getStaticPaths() {
+	const pages = await getCollection('extra');
+	return pages.map((page) => ({ params: { slug: page.id }, props: { page } }));
+}
+
+const { page } = Astro.props;
+const { data } = page;
+const { Content } = await render(page);
+---
+
+<Layout title={data.meta_title || data.title} description={data.meta_description}>
+	<section>
+		<div class="page-hero">
+			<div class="page-hero-inner w-5xl">
+				{data.kicker && (
+					<p class="kicker">{data.kicker}</p>
+				)}
+				<h1 class="page-title">{data.title}</h1>
+				{data.intro && <p class="page-intro w-3xl">{data.intro}</p>}
+			</div>
+		</div>
+		<article class="section w-3xl prose">
+			<Content />
+		</article>
+	</section>
+</Layout>
