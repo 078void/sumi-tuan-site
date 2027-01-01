@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const CONTENT_DIR = join(ROOT, 'src/content');
+// 可用 CONTENT_DIR 指定要檢查的目錄（CI 只檢查 PR 改動的檔案）
+const CONTENT_DIR = process.env.CONTENT_DIR || join(ROOT, 'src/content');
 
 const MAX_FILE_BYTES = 100 * 1024;
 const MAX_STRING_LENGTH = 2000;
