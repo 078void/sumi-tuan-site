@@ -26,8 +26,8 @@ jobs:
           set -euo pipefail
 
           # 找出這個 commit 對應的開啟中 PR（發給 main）
-          PR=$(gh api "repos/$REPO/commits/$SHA/pulls" \
-            --jq '[.[] | select(.state == "open" and .base.ref == "main")] | .[0].number // empty')
+          PR=$(gh pr list --repo "$REPO" --state open --base main --limit 100 \
+            --json number,headRefOid --jq ".[] | select(.headRefOid == \"$SHA\") | .number" | head -1)
           if [ -z "$PR" ]; then
             echo "找不到對應的 PR，略過"; echo "pr=" >> "$GITHUB_OUTPUT"; exit 0
           fi
