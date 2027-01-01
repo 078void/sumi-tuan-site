@@ -16,10 +16,6 @@ permissions:
   contents: write
   pull-requests: write
 
-concurrency:
-  group: cms-pr-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
-
 jobs:
   check-and-merge:
     runs-on: ubuntu-latest
