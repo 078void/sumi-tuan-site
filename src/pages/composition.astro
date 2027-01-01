@@ -1,0 +1,74 @@
+---
+import { getEntry } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+
+const { data } = await getEntry('pages', 'composition');
+---
+
+<Layout title={data.meta_title} description={data.meta_description}>
+	<section>
+		<div class="page-hero">
+			<div class="page-hero-inner w-5xl">
+				<p class="kicker">
+					<i class="fa-solid fa-camera" aria-hidden="true"></i>{data.kicker}
+				</p>
+				<h1 class="page-title">{data.title}</h1>
+				<p class="page-intro w-2xl">{data.intro}</p>
+			</div>
+		</div>
+
+		<div class="section w-5xl">
+			<p class="count-label">共 {data.shots.length} 個鏡頭</p>
+
+			<div class="shot-table-wrap">
+				<table class="shot-table">
+					<thead>
+						<tr>
+							<th scope="col">鏡號</th>
+							<th scope="col">景別</th>
+							<th scope="col">構圖說明</th>
+							<th scope="col">備註</th>
+						</tr>
+					</thead>
+					<tbody>
+						{
+							data.shots.map((s) => (
+								<tr>
+									<td><span class="time-badge">{s.no}</span></td>
+									<td class="scale">{s.scale}</td>
+									<td class="comp">{s.composition}</td>
+									<td class="memo">{s.note}</td>
+								</tr>
+							))
+						}
+					</tbody>
+				</table>
+			</div>
+
+			<ul class="shot-cards">
+				{
+					data.shots.map((s) => (
+						<li class="card-soft shot-card">
+							<div class="timeline-head">
+								<span class="time-badge">{s.no}</span>
+								<h2 class="shot-card-title">{s.scale}</h2>
+							</div>
+							<p>
+								<span class="label">構圖</span> {s.composition}
+							</p>
+							<p class="muted">
+								<span class="label memo-label">備註</span> {s.note}
+							</p>
+						</li>
+					))
+				}
+			</ul>
+
+			<div class="info-strip shot-tip">
+				<p>
+					<i class="fa-solid fa-lightbulb tip-icon" aria-hidden="true"></i>{data.tip}
+				</p>
+			</div>
+		</div>
+	</section>
+</Layout>

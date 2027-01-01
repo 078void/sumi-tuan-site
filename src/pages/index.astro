@@ -1,11 +1,70 @@
 ---
-import Welcome from '../components/Welcome.astro';
+import { getEntry } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const { data: site } = await getEntry('site', 'settings');
+const { data: home } = await getEntry('pages', 'home');
 ---
 
-<Layout>
-	<Welcome />
+<Layout title={home.meta_title} description={home.meta_description}>
+	<section>
+		<div class="hero-cover">
+			<img class="hero-cover-img" src={home.hero_image} alt={home.hero_alt} />
+			<div class="hero-cover-scrim" aria-hidden="true"></div>
+			<div class="hero-inner">
+				<p class="kicker">
+					<img src={site.logo_small} alt={site.logo_alt} />{home.hero_kicker}
+				</p>
+				<h1 class="hero-title">{home.hero_title}</h1>
+				<p class="hero-text">
+					{
+						home.hero_text.split('\n').map((line, i) => (
+							<>
+								{i > 0 && <br />}
+								{line}
+							</>
+						))
+					}
+				</p>
+				<div class="hero-buttons">
+					<a href={home.primary_button.link} class="cta-primary">
+						{home.primary_button.label} <i class="fa-solid fa-arrow-right"></i>
+					</a>
+					<a href={home.secondary_button.link} class="cta-ghost">{home.secondary_button.label}</a>
+				</div>
+				<dl class="hero-details">
+					{
+						home.details.map((d) => (
+							<div class="card-soft hero-detail">
+								<dt>{d.label}</dt>
+								<dd>{d.value}</dd>
+							</div>
+						))
+					}
+				</dl>
+			</div>
+		</div>
+
+		<div class="section w-6xl" style="padding-top: 3.5rem; padding-bottom: 3.5rem;">
+			<h2 class="home-section-title">{home.cards_title}</h2>
+			<p class="home-section-intro">{home.cards_intro}</p>
+			<div class="note-grid">
+				{
+					home.cards.map((c) => (
+						<a href={c.link} class="note-card">
+							<span class="note-tape" aria-hidden="true"></span>
+							<span class="note-stamp">
+								<i class={`fa-solid ${c.icon}`}></i>
+							</span>
+							<h3 class="note-card-title">{c.title}</h3>
+							<p class="note-card-desc">{c.description}</p>
+							<span class="note-cta">
+								{c.button} <i class="fa-solid fa-arrow-right"></i>
+							</span>
+						</a>
+					))
+				}
+			</div>
+		</div>
+	</section>
 </Layout>

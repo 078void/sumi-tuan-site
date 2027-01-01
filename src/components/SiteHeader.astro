@@ -1,0 +1,57 @@
+---
+import { getEntry } from 'astro:content';
+
+const { data: site } = await getEntry('site', 'settings');
+const currentPath = Astro.url.pathname;
+
+// 首頁可能是 "/" 或 "/index.html"
+const isActive = (link: string) =>
+	link === '/' ? currentPath === '/' || currentPath === '/index.html' : currentPath === link;
+---
+
+<header class="site-header">
+	<div class="container">
+		<nav class="nav-bar" aria-label="主要導覽">
+			<a href="/" class="brand">
+				<img src={site.logo} alt={site.logo_alt} class="brand-logo" width="36" height="36" />
+				<span>{site.site_name}</span>
+			</a>
+			<ul class="desktop-tabs">
+				{
+					site.nav.map((item) => (
+						<li>
+							<a
+								href={item.link}
+								class:list={['tab-bookmark', isActive(item.link) && 'tab-bookmark-active']}
+								aria-current={isActive(item.link) ? 'page' : undefined}
+							>
+								{item.label}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+		<nav class="mobile-tabs" aria-label="頁面連結">
+			<ul class="mobile-tabs-row">
+				{
+					site.nav.map((item) => (
+						<li>
+							<a
+								href={item.link}
+								class:list={[
+									'tab-bookmark',
+									'mobile-tab',
+									isActive(item.link) && 'tab-bookmark-active',
+								]}
+								aria-current={isActive(item.link) ? 'page' : undefined}
+							>
+								{item.label}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+	</div>
+</header>

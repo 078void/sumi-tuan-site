@@ -1,0 +1,72 @@
+meta_title: "注意事項"
+meta_description: "5/15 須彌團出發前必讀：集合時間、裝備清單與安全提醒。"
+kicker: "出發前必讀"
+title: "注意事項"
+intro: "出門前花三分鐘看過這一頁，集合、裝備與安全的大小事都在裡面。"
+meeting_title: "集合資訊"
+meeting:
+  - label: "集合時間"
+    icon: "fa-clock"
+    value: "5/15（六）13:00"
+  - label: "集合地點"
+    icon: "fa-location-dot"
+    value: "花博美食街後面大樹"
+  - label: "預計結束"
+    icon: "fa-flag-checkered"
+    value: "16:00 解散"
+sections:
+  - title: "行前準備"
+    icon: "fa-list-check"
+    lists:
+      - grid: false
+        items:
+          - "假髮"
+          - "衣服"
+          - "道具"
+          - "換穿鞋子(可帶可不帶)"
+          - "武器(可帶可不帶)"
+  - title: "3位小幫手的小包有這些可以使用"
+    icon: "fa-suitcase-rolling"
+    lists:
+      - grid: true
+        items:
+          - "布膠"
+          - "熱熔膠條"
+          - "衛生紙"
+          - "濕紙巾"
+          - "長條打火機"
+          - "小束帶"
+          - "可活動束帶"
+          - "假睫毛膠"
+          - "髮網"
+          - "橡皮筋"
+          - "鴨嘴夾"
+          - "小黑夾"
+          - "大小別針"
+          - "小剪刀"
+      - heading: "子岳包裏有:"
+        icon: "fa-kit-medical"
+        grid: true
+        items:
+          - "防蚊液"
+          - "小護士"
+          - "綠油精"
+          - "ok蹦"
+          - "醫療膠帶"
+          - "生理食鹽水"
+  - title: "重要提醒"
+    icon: "fa-shield-halved"
+    lists:
+      - grid: false
+        items:
+          - "臨時有事情要退出請至少提前兩個禮拜。"
+          - "身體不適請立即反映，不要勉強走完行程。"
+          - "有任何疑慮都可以跟我們反映害羞也可以用私訊。"
+  - title: "飲料與其他"
+    icon: "fa-mug-hot"
+    lists:
+      - grid: false
+        items:
+          - "飲料統一訂清心大龍店"
+          - "照片會速修一張大團照給所有人確認發在FB"
+footnote: "以上為示意提醒，實際集合時間與攜帶物品會依最終通知調整，請以群組公告為準。"

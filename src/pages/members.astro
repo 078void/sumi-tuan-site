@@ -1,0 +1,432 @@
+---
+import { getEntry } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+
+const { data: m } = await getEntry('pages', 'members');
+
+// 主要名單（coser / 攝影 / 小幫手）共用一組 id，雨備分組用另一組
+const mainGroups = m.groups.filter((g) => !g.subgroups);
+const rainGroup = m.groups.find((g) => g.subgroups);
+
+const mainMembers = mainGroups.flatMap((g) => g.members ?? []);
+const idByName = new Map(mainMembers.map((p, i) => [p.name, `member-${i + 1}`]));
+const totalPeople = mainMembers.length;
+
+// 雨備分組：每位夥伴的 id，以及反向對應（讓主名單也能跳到雨備分組）
+const subgroups = (rainGroup?.subgroups ?? []).map((sg, si) => ({
+	...sg,
+	letter: sg.title.replace(' 組', ''),
+	members: sg.members.map((p, pi) => ({ ...p, id: `rain-${si}-${pi + 1}` })),
+}));
+const rainIdByRef = new Map<string, string>();
+for (const sg of subgroups) {
+	for (const p of sg.members) {
+		if (p.ref) rainIdByRef.set(p.ref, p.id);
+	}
+}
+const rainLetters = subgroups.map((sg) => sg.letter).join('、');
+
+const pickers = [
+	{ key: 'drink', label: '飲料', icon: 'fa-mug-hot', options: m.drink_options },
+	{ key: 'ice', label: '冰塊', icon: 'fa-snowflake', options: m.ice_options },
+	{ key: 'sweetness', label: '甜度', icon: 'fa-cubes', options: m.sweetness_options },
+];
+---
+
+<Layout title={m.meta_title} description={m.intro}>
+	<section>
+		<div class="page-hero">
+			<div class="page-hero-inner w-6xl">
+				<p class="kicker">
+					<i class="fa-solid fa-users" aria-hidden="true"></i>共 {totalPeople} 位夥伴
+				</p>
+				<h1 class="page-title">{m.title}</h1>
+				<p class="page-intro w-2xl">{m.intro}</p>
+				<p class="hint-pill">
+					<i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i>{m.jump_hint}
+				</p>
+			</div>
+		</div>
+
+		<div class="jump-bar">
+			<nav class="jump-bar-inner" aria-label="快速跳到各組名單">
+				{
+					m.groups.map((g) => (
+						<a class="jump-link" href={`#group-${g.id}`} data-jump-target={`group-${g.id}`}>
+							<i class={`fa-solid ${g.icon}`} aria-hidden="true"></i>{g.title}
+						</a>
+					))
+				}
+			</nav>
+		</div>
+
+		<div class="member-sections">
+			{
+				mainGroups.map((g) => (
+					<section id={`group-${g.id}`} class="group-anchor">
+						<div class="group-head">
+							<h2 class="group-title">
+								<span class="group-title-icon" aria-hidden="true">
+									<i class={`fa-solid ${g.icon}`}></i>
+								</span>
+								{g.title}
+							</h2>
+							<span class="group-count">{(g.members ?? []).length} 位</span>
+						</div>
+						<p class="group-desc">{g.description}</p>
+						{g.picker && (
+							<p class="group-hint">
+								<i class="fa-solid fa-mug-hot" aria-hidden="true"></i>{m.picker_hint}
+							</p>
+						)}
+						<div class="member-grid">
+							{(g.members ?? []).map((p) => {
+								const id = idByName.get(p.name);
+								const rainTarget = rainIdByRef.get(p.name);
+								return (
+									<article id={id} class="card-soft card-lift member-anchor member-card">
+										<span class="avatar" aria-hidden="true">{p.avatar}</span>
+										<div class="member-card-body">
+											<h3 class="member-name">
+												{rainTarget ? (
+													<a class="member-link" href={`#${rainTarget}`} title="跳到雨備跟拍攝分組的同名夥伴">
+														{p.name}
+													</a>
+												) : (
+													p.name
+												)}
+											</h3>
+											{p.role && (
+												<p class="member-role">
+													<i class="fa-solid fa-hand-holding-heart" aria-hidden="true"></i>{p.role}
+												</p>
+											)}
+											<div class="drink-row" data-person={p.name}>
+												{pickers.map((pk) => (
+													<div class="drink-picker" data-picker-key={pk.key}>
+														<button
+															type="button"
+															class="drink-toggle"
+															aria-expanded="false"
+															aria-controls={`${id}-${pk.key}`}
+														>
+															<i class={`fa-solid ${pk.icon} drink-toggle-icon`} aria-hidden="true"></i>
+															<span class="drink-toggle-label">{pk.label}</span>
+															<span class="drink-toggle-value is-pending" data-value-label>待確認</span>
+															<i class="fa-solid fa-chevron-down drink-chevron" aria-hidden="true"></i>
+														</button>
+														<div
+															class="drink-options"
+															id={`${id}-${pk.key}`}
+															role="group"
+															aria-label={`${p.name} 的${pk.label}選項`}
+														>
+															{pk.options.map((o) => (
+																<button type="button" class="drink-option" data-value={o} aria-pressed="false">
+																	{o}
+																</button>
+															))}
+														</div>
+													</div>
+												))}
+											</div>
+										</div>
+									</article>
+								);
+							})}
+						</div>
+					</section>
+				))
+			}
+
+			{
+				rainGroup && (
+					<section id={`group-${rainGroup.id}`} class="group-anchor">
+						<div class="group-head">
+							<h2 class="group-title">
+								<span class="group-title-icon" aria-hidden="true">
+									<i class={`fa-solid ${rainGroup.icon}`}></i>
+								</span>
+								{rainGroup.title}
+							</h2>
+							<span class="group-count">{rainLetters} 組</span>
+						</div>
+						<p class="group-desc">{rainGroup.description}</p>
+						<div class="subgroups">
+							{subgroups.map((sg) => (
+								<div>
+									<div class="subgroup-head">
+										<h3 class="subgroup-title">{sg.title}</h3>
+										<span class="group-count">{sg.members.length} 位</span>
+									</div>
+									<div class="subgroup-grid">
+										{sg.members.map((p) => {
+											const target = p.ref ? idByName.get(p.ref) : undefined;
+											return (
+												<article id={p.id} class="card-soft card-lift member-anchor subgroup-card">
+													<span class="avatar" aria-hidden="true">{p.avatar}</span>
+													<h4 class="subgroup-name">
+														{target ? (
+															<a class="member-link" href={`#${target}`} title="跳到同名夥伴的分組名單">
+																{p.name}
+															</a>
+														) : (
+															p.name
+														)}
+													</h4>
+												</article>
+											);
+										})}
+									</div>
+								</div>
+							))}
+						</div>
+					</section>
+				)
+			}
+		</div>
+
+		<p class="update-note w-6xl">
+			<i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i>{m.update_note}
+		</p>
+
+		<section class="stat-section" style="margin-top: 3rem;">
+			<div class="stat-panel">
+				<p class="stat-kicker">統計</p>
+				<h2 class="stat-title">{m.stats_title}</h2>
+				<p class="stat-intro">{m.stats_intro}</p>
+				<div class="stat-grid">
+					{pickers.map((pk) => (
+						<div class="stat-group" data-stat-group={pk.key} data-options={JSON.stringify(pk.options)}>
+							<div class="stat-head">
+								<i class={`fa-solid ${pk.icon}`} aria-hidden="true"></i>
+								<span>{pk.label}</span>
+								<span class="stat-head-count">
+									已選 <span data-stat-chosen>0</span> / <span data-stat-all>{totalPeople}</span> 位
+								</span>
+							</div>
+							<ul class="stat-list" data-stat-list>
+								{pk.options.map((o) => (
+									<li class="stat-item stat-item-zero">
+										<span class="stat-name">{o}</span>
+										<span class="stat-num"><span data-stat-count>0</span> 人</span>
+									</li>
+								))}
+								<li class="stat-item stat-item-pending">
+									<span class="stat-name">待確認</span>
+									<span class="stat-num"><span data-stat-count>{totalPeople}</span> 人</span>
+								</li>
+							</ul>
+						</div>
+					))}
+				</div>
+				<p class="stat-empty" data-stat-empty>
+					<i class="fa-solid fa-mug-hot" aria-hidden="true"></i>{m.stats_empty}
+				</p>
+			</div>
+		</section>
+	</section>
+</Layout>
+
+<script>
+	const STORE_KEY = 'sumi-tuan-drinks-v1';
+	const ROWS = Array.from(document.querySelectorAll('.drink-row[data-person]'));
+	const TOTAL = ROWS.length;
+	const GROUP_KEYS = ['drink', 'ice', 'sweetness'];
+	const PICKER_LABEL = { drink: '飲料', ice: '冰塊', sweetness: '甜度' };
+
+	// 選擇結果只存在這台瀏覽器（localStorage）。無法使用時仍可瀏覽，只是不會記住。
+	function readStore() {
+		try {
+			return JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {};
+		} catch {
+			return {};
+		}
+	}
+	function writeStore(data) {
+		try {
+			localStorage.setItem(STORE_KEY, JSON.stringify(data));
+			return true;
+		} catch {
+			return false;
+		}
+	}
+	function escapeHtml(s) {
+		return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+	}
+
+	let store = readStore();
+
+	const toast = document.createElement('div');
+	toast.className = 'app-toast';
+	toast.setAttribute('role', 'status');
+	document.body.appendChild(toast);
+	let toastTimer;
+	function showToast(message, isError = false) {
+		toast.textContent = message;
+		toast.classList.toggle('is-error', isError);
+		toast.classList.add('is-visible');
+		clearTimeout(toastTimer);
+		toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 1800);
+	}
+
+	function applyRow(row) {
+		const saved = store[row.dataset.person] || {};
+		row.querySelectorAll('.drink-picker').forEach((picker) => {
+			const key = picker.dataset.pickerKey;
+			const value = saved[key] || '';
+			const label = picker.querySelector('[data-value-label]');
+			label.textContent = value || '待確認';
+			label.classList.toggle('is-pending', !value);
+			picker.querySelectorAll('.drink-option').forEach((btn) => {
+				const on = btn.dataset.value === value;
+				btn.classList.toggle('is-selected', on);
+				btn.setAttribute('aria-pressed', String(on));
+			});
+		});
+	}
+
+	function closeAll() {
+		document.querySelectorAll('.drink-picker.is-open').forEach((picker) => {
+			picker.classList.remove('is-open');
+			picker.querySelector('.drink-toggle')?.setAttribute('aria-expanded', 'false');
+			picker.closest('.member-anchor')?.classList.remove('is-drink-open');
+		});
+	}
+
+	function renderStats() {
+		const names = { drink: {}, ice: {}, sweetness: {} };
+		const chosen = { drink: 0, ice: 0, sweetness: 0 };
+		ROWS.forEach((row) => {
+			const person = row.dataset.person;
+			const saved = store[person] || {};
+			GROUP_KEYS.forEach((key) => {
+				const v = saved[key];
+				if (!v) return;
+				chosen[key]++;
+				(names[key][v] ||= []).push(person);
+			});
+		});
+
+		let anyChosen = false;
+		GROUP_KEYS.forEach((key) => {
+			const box = document.querySelector(`[data-stat-group="${key}"]`);
+			if (!box) return;
+			const options = JSON.parse(box.dataset.options || '[]');
+			anyChosen = anyChosen || chosen[key] > 0;
+			box.querySelector('[data-stat-chosen]').textContent = chosen[key];
+			box.querySelector('[data-stat-all]').textContent = TOTAL;
+
+			// 人多的排前面，同人數保留原本順序
+			const sorted = options
+				.map((o, i) => ({ o, i, n: (names[key][o] || []).length }))
+				.sort((a, b) => b.n - a.n || a.i - b.i);
+
+			const rows = sorted.map(({ o, n }) => {
+				const people = names[key][o] || [];
+				if (key === 'drink') {
+					const chips = people.length
+						? `<ul class="stat-names">${people.map((p) => `<li class="stat-name-chip">${escapeHtml(p)}</li>`).join('')}</ul>`
+						: '';
+					return `<li class="stat-item stat-item-names${n ? '' : ' stat-item-zero'}">
+						<div class="stat-item-line"><span class="stat-name">${escapeHtml(o)}</span><span class="stat-num">${n} 人</span></div>
+						${chips}
+					</li>`;
+				}
+				return `<li class="stat-item${n ? '' : ' stat-item-zero'}"><span class="stat-name">${escapeHtml(o)}</span><span class="stat-num">${n} 人</span></li>`;
+			});
+			rows.push(
+				`<li class="stat-item stat-item-pending"><span class="stat-name">待確認</span><span class="stat-num">${TOTAL - chosen[key]} 人</span></li>`,
+			);
+			box.querySelector('[data-stat-list]').innerHTML = rows.join('');
+		});
+
+		const empty = document.querySelector('[data-stat-empty]');
+		if (empty) empty.hidden = anyChosen;
+	}
+
+	document.addEventListener('click', (e) => {
+		const target = e.target;
+		const toggle = target.closest('.drink-toggle');
+		if (toggle) {
+			const picker = toggle.closest('.drink-picker');
+			const willOpen = !picker.classList.contains('is-open');
+			closeAll();
+			if (willOpen) {
+				picker.classList.add('is-open');
+				toggle.setAttribute('aria-expanded', 'true');
+				picker.closest('.member-anchor')?.classList.add('is-drink-open');
+			}
+			return;
+		}
+
+		const option = target.closest('.drink-option');
+		if (option) {
+			const row = option.closest('.drink-row');
+			const picker = option.closest('.drink-picker');
+			const person = row.dataset.person;
+			const key = picker.dataset.pickerKey;
+			const value = option.dataset.value;
+
+			store[person] = store[person] || {};
+			// 再點一次同一個選項就取消選擇
+			if (store[person][key] === value) {
+				delete store[person][key];
+			} else {
+				store[person][key] = value;
+			}
+
+			const ok = writeStore(store);
+			applyRow(row);
+			renderStats();
+			closeAll();
+			if (ok) {
+				showToast(`已自動記住：${person}｜${PICKER_LABEL[key]}`);
+			} else {
+				showToast('這個瀏覽器無法記住選擇，請換一個瀏覽器再試', true);
+			}
+			return;
+		}
+
+		if (!target.closest('.drink-picker')) closeAll();
+	});
+
+	// 其他分頁有修改時同步更新
+	window.addEventListener('storage', (e) => {
+		if (e.key !== STORE_KEY) return;
+		store = readStore();
+		ROWS.forEach(applyRow);
+		renderStats();
+	});
+
+	// 跳轉列固定在頁首下方，並讓錨點不被遮住
+	function syncOffsets() {
+		const header = document.querySelector('.site-header');
+		const bar = document.querySelector('.jump-bar');
+		const h = header ? header.offsetHeight : 0;
+		const b = bar ? bar.offsetHeight : 0;
+		document.documentElement.style.setProperty('--members-sticky-offset', `${h}px`);
+		document.documentElement.style.setProperty('--members-anchor-offset', `${h + b + 16}px`);
+	}
+
+	// 捲動時標示目前所在的分組
+	const jumpLinks = Array.from(document.querySelectorAll('[data-jump-target]'));
+	const jumpSections = jumpLinks
+		.map((l) => document.getElementById(l.dataset.jumpTarget))
+		.filter(Boolean);
+	function updateActiveJump() {
+		const offset = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--members-anchor-offset')) || 120;
+		let current = null;
+		jumpSections.forEach((s) => {
+			if (s.getBoundingClientRect().top <= offset + 10) current = s.id;
+		});
+		jumpLinks.forEach((l) => l.classList.toggle('jump-link-active', l.dataset.jumpTarget === current));
+	}
+
+	ROWS.forEach(applyRow);
+	renderStats();
+	syncOffsets();
+	updateActiveJump();
+	window.addEventListener('resize', syncOffsets);
+	window.addEventListener('scroll', updateActiveJump, { passive: true });
+</script>

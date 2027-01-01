@@ -4,17 +4,240 @@ backend:
   branch: main
   base_url: "https://decap-proxy.078void.workers.dev"
   auth_endpoint: "auth"
+
 site_url: "https://sumi-tuan-site.pages.dev" # the URL of your site
+display_url: "https://sumi-tuan-site.pages.dev"
+
+locale: "zh_Hant"
 
 media_folder: "public/images/uploads"
 public_folder: "/images/uploads"
 
+# 連結欄位請填站內路徑，例如 /itinerary.html；首頁填 /
 collections:
+  - name: "site"
+    label: "網站設定"
+    files:
+      - name: "settings"
+        label: "網站設定（頁首、頁尾、分享資訊）"
+        file: "src/content/site/settings.yml"
+        fields:
+          - { label: "網站名稱（頁首）", name: "site_name", widget: "string" }
+          - { label: "網站標題（瀏覽器分頁）", name: "title", widget: "string" }
+          - { label: "網站描述", name: "description", widget: "text" }
+          - { label: "關鍵字", name: "keywords", widget: "string", required: false }
+          - { label: "Logo（大）", name: "logo", widget: "image" }
+          - { label: "Logo（小，用於頁尾與分頁圖示）", name: "logo_small", widget: "image" }
+          - { label: "Logo 替代文字", name: "logo_alt", widget: "string" }
+          - label: "頁首導覽列"
+            name: "nav"
+            widget: "list"
+            fields:
+              - { label: "文字", name: "label", widget: "string" }
+              - { label: "連結", name: "link", widget: "string" }
+          - { label: "頁尾標題", name: "footer_title", widget: "string" }
+          - { label: "頁尾說明", name: "footer_description", widget: "text" }
+          - { label: "頁尾導覽標題", name: "footer_nav_title", widget: "string" }
+          - label: "頁尾導覽連結"
+            name: "footer_nav"
+            widget: "list"
+            fields:
+              - { label: "文字", name: "label", widget: "string" }
+              - { label: "連結", name: "link", widget: "string" }
+          - { label: "版權文字", name: "copyright", widget: "string" }
+
   - name: "pages"
-    label: "Pages"
-    folder: "src/pages" # the folder where your CMS managed Astro pages are located
-    create: true
-    slug: "{{slug}}"
-    fields:
-      - { label: "Title", name: "title", widget: "string" }
-      - { label: "Body", name: "body", widget: "markdown" }
+    label: "頁面內容"
+    files:
+      - name: "home"
+        label: "首頁"
+        file: "src/content/pages/home.yml"
+        fields:
+          - { label: "瀏覽器標題", name: "meta_title", widget: "string" }
+          - { label: "頁面描述（搜尋結果用）", name: "meta_description", widget: "text" }
+          - { label: "主視覺圖片", name: "hero_image", widget: "image" }
+          - { label: "主視覺圖片替代文字", name: "hero_alt", widget: "string" }
+          - { label: "小標", name: "hero_kicker", widget: "string" }
+          - { label: "主標題", name: "hero_title", widget: "string" }
+          - { label: "說明文字（換行請直接換行）", name: "hero_text", widget: "text" }
+          - label: "主要按鈕"
+            name: "primary_button"
+            widget: "object"
+            fields:
+              - { label: "按鈕文字", name: "label", widget: "string" }
+              - { label: "連結", name: "link", widget: "string" }
+          - label: "次要按鈕"
+            name: "secondary_button"
+            widget: "object"
+            fields:
+              - { label: "按鈕文字", name: "label", widget: "string" }
+              - { label: "連結", name: "link", widget: "string" }
+          - label: "集合資訊（三格）"
+            name: "details"
+            widget: "list"
+            fields:
+              - { label: "項目", name: "label", widget: "string" }
+              - { label: "內容", name: "value", widget: "string" }
+          - { label: "入口區標題", name: "cards_title", widget: "string" }
+          - { label: "入口區說明", name: "cards_intro", widget: "text" }
+          - label: "入口卡片"
+            name: "cards"
+            widget: "list"
+            fields:
+              - { label: "標題", name: "title", widget: "string" }
+              - { label: "說明", name: "description", widget: "text" }
+              - { label: "按鈕文字", name: "button", widget: "string" }
+              - { label: "連結", name: "link", widget: "string" }
+              - label: "圖示"
+                name: "icon"
+                widget: "select"
+                options:
+                  - { label: "路線（行程）", value: "fa-route" }
+                  - { label: "人群（名單）", value: "fa-users" }
+                  - { label: "資訊（注意事項）", value: "fa-circle-info" }
+                  - { label: "相機（構圖）", value: "fa-camera" }
+
+      - name: "itinerary"
+        label: "行程"
+        file: "src/content/pages/itinerary.yml"
+        fields:
+          - { label: "瀏覽器標題", name: "meta_title", widget: "string" }
+          - { label: "頁面描述（搜尋結果用）", name: "meta_description", widget: "text" }
+          - { label: "小標", name: "kicker", widget: "string" }
+          - { label: "標題", name: "title", widget: "string" }
+          - { label: "說明文字", name: "intro", widget: "text" }
+          - label: "時段"
+            name: "items"
+            widget: "list"
+            fields:
+              - { label: "時間", name: "time", widget: "string" }
+              - { label: "標題", name: "title", widget: "string" }
+              - { label: "地點標籤", name: "place", widget: "string" }
+              - { label: "說明", name: "description", widget: "text" }
+          - { label: "底部提醒", name: "note", widget: "text" }
+
+      - name: "composition"
+        label: "構圖"
+        file: "src/content/pages/composition.yml"
+        fields:
+          - { label: "瀏覽器標題", name: "meta_title", widget: "string" }
+          - { label: "頁面描述（搜尋結果用）", name: "meta_description", widget: "text" }
+          - { label: "小標", name: "kicker", widget: "string" }
+          - { label: "標題", name: "title", widget: "string" }
+          - { label: "說明文字", name: "intro", widget: "text" }
+          - label: "鏡頭"
+            name: "shots"
+            widget: "list"
+            fields:
+              - { label: "鏡號", name: "no", widget: "string" }
+              - { label: "景別", name: "scale", widget: "string" }
+              - { label: "構圖說明", name: "composition", widget: "text" }
+              - { label: "備註", name: "note", widget: "text" }
+          - { label: "底部提示", name: "tip", widget: "text" }
+
+      - name: "members"
+        label: "成員名單"
+        file: "src/content/pages/members.yml"
+        fields:
+          - { label: "瀏覽器標題", name: "meta_title", widget: "string" }
+          - { label: "標題", name: "title", widget: "string" }
+          - { label: "說明文字", name: "intro", widget: "text" }
+          - { label: "跳轉提示", name: "jump_hint", widget: "string" }
+          - { label: "選擇提示", name: "picker_hint", widget: "string" }
+          - { label: "名單更新提醒", name: "update_note", widget: "string" }
+          - { label: "統計標題", name: "stats_title", widget: "string" }
+          - { label: "統計說明", name: "stats_intro", widget: "text" }
+          - { label: "尚無統計時的提示", name: "stats_empty", widget: "string" }
+          - label: "飲料選項"
+            name: "drink_options"
+            widget: "list"
+          - label: "冰塊選項"
+            name: "ice_options"
+            widget: "list"
+          - label: "甜度選項"
+            name: "sweetness_options"
+            widget: "list"
+          - label: "分組"
+            name: "groups"
+            widget: "list"
+            fields:
+              - { label: "分組代號（英文，用於跳轉）", name: "id", widget: "string" }
+              - { label: "分組名稱", name: "title", widget: "string" }
+              - label: "圖示"
+                name: "icon"
+                widget: "select"
+                options:
+                  - { label: "coser", value: "fa-masks-theater" }
+                  - { label: "攝影", value: "fa-camera-retro" }
+                  - { label: "小幫手", value: "fa-hand-holding-heart" }
+                  - { label: "雨備", value: "fa-cloud-showers-heavy" }
+              - { label: "分組說明", name: "description", widget: "text" }
+              - { label: "是否顯示飲料／冰塊／甜度選擇", name: "picker", widget: "boolean", default: false, required: false }
+              - label: "夥伴"
+                name: "members"
+                widget: "list"
+                required: false
+                fields:
+                  - { label: "頭像文字（1 個字）", name: "avatar", widget: "string" }
+                  - { label: "名字", name: "name", widget: "string" }
+                  - { label: "職務說明（可留空）", name: "role", widget: "string", required: false }
+              - label: "雨備子分組（A、B、C 組，僅雨備分組使用）"
+                name: "subgroups"
+                widget: "list"
+                required: false
+                fields:
+                  - { label: "子分組名稱", name: "title", widget: "string" }
+                  - label: "夥伴"
+                    name: "members"
+                    widget: "list"
+                    fields:
+                      - { label: "頭像文字（1 個字）", name: "avatar", widget: "string" }
+                      - { label: "顯示名字", name: "name", widget: "string" }
+                      - { label: "對應的主名單夥伴（完整名字，可留空）", name: "ref", widget: "string", required: false }
+
+      - name: "notes"
+        label: "注意事項"
+        file: "src/content/pages/notes.yml"
+        fields:
+          - { label: "瀏覽器標題", name: "meta_title", widget: "string" }
+          - { label: "頁面描述（搜尋結果用）", name: "meta_description", widget: "text" }
+          - { label: "小標", name: "kicker", widget: "string" }
+          - { label: "標題", name: "title", widget: "string" }
+          - { label: "說明文字", name: "intro", widget: "text" }
+          - { label: "集合資訊區標題", name: "meeting_title", widget: "string" }
+          - label: "集合資訊"
+            name: "meeting"
+            widget: "list"
+            fields:
+              - { label: "項目", name: "label", widget: "string" }
+              - label: "圖示"
+                name: "icon"
+                widget: "select"
+                options:
+                  - { label: "時鐘", value: "fa-clock" }
+                  - { label: "地點", value: "fa-location-dot" }
+                  - { label: "結束旗", value: "fa-flag-checkered" }
+              - { label: "內容", name: "value", widget: "string" }
+          - label: "卡片"
+            name: "sections"
+            widget: "list"
+            fields:
+              - { label: "卡片標題", name: "title", widget: "string" }
+              - label: "圖示"
+                name: "icon"
+                widget: "select"
+                options:
+                  - { label: "清單", value: "fa-list-check" }
+                  - { label: "小包", value: "fa-suitcase-rolling" }
+                  - { label: "盾牌（提醒）", value: "fa-shield-halved" }
+                  - { label: "飲料", value: "fa-mug-hot" }
+                  - { label: "資訊", value: "fa-circle-info" }
+              - label: "清單區塊"
+                name: "lists"
+                widget: "list"
+                fields:
+                  - { label: "小標（可留空）", name: "heading", widget: "string", required: false }
+                  - { label: "小標圖示（可留空）", name: "icon", widget: "string", required: false }
+                  - { label: "是否兩欄排列", name: "grid", widget: "boolean", default: false, required: false }
+                  - { label: "項目", name: "items", widget: "list" }
+          - { label: "底部示意提醒", name: "footnote", widget: "text" }

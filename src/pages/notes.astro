@@ -1,0 +1,75 @@
+---
+import { getEntry } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+
+const { data } = await getEntry('pages', 'notes');
+---
+
+<Layout title={data.meta_title} description={data.meta_description}>
+	<section>
+		<div class="page-hero">
+			<div class="page-hero-inner w-5xl">
+				<p class="kicker">
+					<i class="fa-solid fa-circle-info" aria-hidden="true"></i>{data.kicker}
+				</p>
+				<h1 class="page-title">{data.title}</h1>
+				<p class="page-intro w-2xl">{data.intro}</p>
+			</div>
+		</div>
+
+		<div class="section w-5xl">
+			<div class="info-strip">
+				<p class="info-title">
+					<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>{data.meeting_title}
+				</p>
+				<dl class="notes-meeting">
+					{
+						data.meeting.map((m) => (
+							<div>
+								<dt>
+									<i class={`fa-solid ${m.icon}`} aria-hidden="true"></i>{m.label}
+								</dt>
+								<dd>{m.value}</dd>
+							</div>
+						))
+					}
+				</dl>
+			</div>
+
+			<div class="notes-cards">
+				{
+					data.sections.map((sec) => (
+						<article class="card-soft notes-card">
+							<div class="notes-card-head">
+								<span class="notes-card-icon">
+									<i class={`fa-solid ${sec.icon}`} aria-hidden="true"></i>
+								</span>
+								<h2 class="notes-card-title">{sec.title}</h2>
+							</div>
+							{sec.lists.map((list) => (
+								<>
+									{list.heading && (
+										<p class="sub-heading">
+											{list.icon && <i class={`fa-solid ${list.icon}`} aria-hidden="true"></i>}
+											{list.heading}
+										</p>
+									)}
+									<ul class:list={['note-list', list.grid && 'is-grid']}>
+										{list.items.map((item) => (
+											<li class="note-item">
+												<i class="fa-solid fa-check" aria-hidden="true"></i>
+												<span>{item}</span>
+											</li>
+										))}
+									</ul>
+								</>
+							))}
+						</article>
+					))
+				}
+			</div>
+
+			<p class="dashed-note">{data.footnote}</p>
+		</div>
+	</section>
+</Layout>

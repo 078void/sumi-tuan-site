@@ -1,0 +1,168 @@
+meta_title: 成員名單
+title: 成員名單
+intro: 夥伴依分組排列，先把名字記下來，當天需要幫忙時就知道該找誰。
+jump_hint: 點一下名子能跳到分組名單。
+picker_hint: 點一下名字下面的飲料、冰塊、甜度，選好會自動記住。
+update_note: 名單持續更新中，若有夥伴加入或調整，會在這裡同步更新。
+stats_title: 飲料、冰塊、甜度統計
+stats_intro: 飲料的每一項底下會列出選了這個品項的夥伴名字，方便逐一核對；冰塊與甜度只寫人數。人多的排前面，還沒選的人算在「待確認」，有人在名單裡改選，名字與人數馬上跟著更新。
+stats_empty: 目前還沒有人選飲料、冰塊或甜度，選好之後這裡會顯示統計。
+drink_options:
+- 百香果綠 60元
+- 金秸檸檬 70元
+- 錫蘭紅茶 35元
+- 優多綠茶 55元
+- 珍珠奶茶 60元
+- 珍珠鮮奶茶 70元
+- 不需要
+ice_options:
+- 正常冰
+- 少冰
+- 微冰
+- 去冰
+sweetness_options:
+- 少糖
+- 半糖
+- 微糖
+- 無糖
+groups:
+- id: coser
+  title: coser 組
+  icon: fa-masks-theater
+  description: 當天一起參與的團員
+  picker: true
+  members:
+  - avatar: 紀
+    name: 草神-紀秋蒔
+  - avatar: 桑
+    name: 大慈-桑 の 葉
+  - avatar: 藍
+    name: 卡維-藍子媛
+  - avatar: 彩
+    name: 海森-彩虹是羊駝色的
+  - avatar: 常
+    name: 迪娜澤黛-常雨辰
+  - avatar: 慕
+    name: 賽索斯-慕子岳
+  - avatar: 負
+    name: 花騎士空-負六
+  - avatar: 豆
+    name: 流浪者-豆漿
+  - avatar: E
+    name: 妮露-Ea Ting
+  - avatar: 沈
+    name: 賽諾-沈邱
+  - avatar: 扶
+    name: 提納里-扶搖
+  - avatar: 陳
+    name: 萊伊拉-陳娟
+  - avatar: 飛
+    name: 迪西雅-飛天吐司
+  - avatar: 周
+    name: 坎帝絲-周不言
+  - avatar: 何
+    name: 琺露珊-何意味
+  - avatar: 楠
+    name: 柯萊-楠楠自語
+  - avatar: 東
+    name: 多莉-東鶇
+  - avatar: 麗
+    name: 須彌麗莎-天野 ルナ
+  - avatar: 凱
+    name: 凱瑟琳-小米
+- id: photo
+  title: 攝影組
+  icon: fa-camera-retro
+  description: 負責當天畫面紀錄與分鏡拍攝的夥伴。
+  picker: true
+  members:
+  - avatar: 曾
+    name: 曾基登(貴妃)
+  - avatar: 哈
+    name: 哈石頭
+  - avatar: 李
+    name: 李豪瑟
+- id: helper
+  title: 小幫手組
+  icon: fa-hand-holding-heart
+  description: 在現場支援服裝、道具與大小雜事的夥伴。
+  picker: true
+  members:
+  - avatar: 本
+    name: 本能的召喚
+  - avatar: K
+    name: Katie Tsai
+  - avatar: 雷
+    name: 雷小夜
+    role: 提重物顧道具，提領外送飲料
+- id: rain
+  title: 雨備跟拍攝分組
+  icon: fa-cloud-showers-heavy
+  description: 雨備跟拍攝分組的夥伴，依現場動線分成 A、B、C 三組支援拍攝與移動。
+  picker: false
+  subgroups:
+  - title: A 組
+    members:
+    - avatar: 娜
+      name: 迪娜澤黛
+      ref: 迪娜澤黛-常雨辰
+    - avatar: 希
+      name: 迪希雅
+      ref: 迪西雅-飛天吐司
+    - avatar: 坎
+      name: 坎蒂絲
+      ref: 坎帝絲-周不言
+    - avatar: 草
+      name: 草神
+      ref: 草神-紀秋蒔
+    - avatar: 慈
+      name: 大慈樹王
+      ref: 大慈-桑 の 葉
+    - avatar: 花
+      name: 花騎空
+      ref: 花騎士空-負六
+    - avatar: 凱
+      name: 凱瑟琳
+      ref: 凱瑟琳-小米
+  - title: B 組
+    members:
+    - avatar: 卡
+      name: 卡維
+      ref: 卡維-藍子媛
+    - avatar: 海
+      name: 海森
+      ref: 海森-彩虹是羊駝色的
+    - avatar: 琺
+      name: 琺露珊
+      ref: 琺露珊-何意味
+    - avatar: 萊
+      name: 萊依拉
+      ref: 萊伊拉-陳娟
+    - avatar: 流
+      name: 流浪者
+      ref: 流浪者-豆漿
+    - avatar: 須
+      name: 須彌博士
+  - title: C 組
+    members:
+    - avatar: 賽
+      name: 賽索斯
+      ref: 賽索斯-慕子岳
+    - avatar: 諾
+      name: 賽諾
+      ref: 賽諾-沈邱
+    - avatar: 提
+      name: 提納里
+      ref: 提納里-扶搖
+    - avatar: 柯
+      name: 柯萊
+      ref: 柯萊-楠楠自語
+    - avatar: 妮
+      name: 妮露
+      ref: 妮露-Ea Ting
+    - avatar: 多
+      name: 多莉
+      ref: 多莉-東鶇
+    - avatar: 麗
+      name: 須彌麗莎
+      ref: 須彌麗莎-天野 ルナ

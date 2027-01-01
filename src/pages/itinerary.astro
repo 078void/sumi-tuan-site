@@ -1,0 +1,44 @@
+---
+import { getEntry } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+
+const { data } = await getEntry('pages', 'itinerary');
+---
+
+<Layout title={data.meta_title} description={data.meta_description}>
+	<section>
+		<div class="page-hero">
+			<div class="page-hero-inner w-5xl">
+				<p class="kicker" style="font-size: 0.75rem; padding: 0.375rem 0.75rem;">
+					<i class="fa-solid fa-timeline" aria-hidden="true"></i>{data.kicker}
+				</p>
+				<h1 class="page-title is-xl">{data.title}</h1>
+				<p class="page-intro w-3xl">{data.intro}</p>
+			</div>
+		</div>
+
+		<div class="section w-4xl">
+			<p class="count-label">共 {data.items.length} 個時段</p>
+			<ol class="timeline-list">
+				{
+					data.items.map((item) => (
+						<li class="timeline-item">
+							<span class="timeline-dot" aria-hidden="true"></span>
+							<article class="card-soft timeline-card">
+								<div class="timeline-head">
+									<span class="time-badge">{item.time}</span>
+									<h2 class="timeline-title">{item.title}</h2>
+									<span class="place-tag">
+										<i class="fa-solid fa-location-dot"></i>{item.place}
+									</span>
+								</div>
+								<p class="timeline-desc">{item.description}</p>
+							</article>
+						</li>
+					))
+				}
+			</ol>
+			<p class="dashed-note">{data.note}</p>
+		</div>
+	</section>
+</Layout>

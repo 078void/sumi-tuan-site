@@ -1,0 +1,32 @@
+---
+import { getEntry } from 'astro:content';
+
+const { data: site } = await getEntry('site', 'settings');
+---
+
+<footer class="site-footer">
+	<div class="footer-grid">
+		<div>
+			<div class="footer-brand">
+				<img src={site.logo_small} alt={site.logo_alt} class="footer-brand-logo" loading="lazy" width="36" height="36" />
+				<p class="footer-title">{site.footer_title}</p>
+			</div>
+			<p class="footer-desc">{site.footer_description}</p>
+		</div>
+		<nav aria-label="頁尾導覽" class="footer-nav">
+			<p class="footer-nav-title">{site.footer_nav_title}</p>
+			<ul>
+				{
+					site.footer_nav.map((item) => (
+						<li>
+							<a href={item.link} class="footer-link">{item.label}</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+	</div>
+	<div class="footer-copy">
+		<p>{site.copyright}</p>
+	</div>
+</footer>
