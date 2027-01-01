@@ -4,6 +4,11 @@ backend:
   branch: main
   base_url: "https://decap-proxy.078void.workers.dev"
   auth_endpoint: "auth"
+  # 開放投稿：訪客用自己的 GitHub 帳號 fork 後送 PR（需 editorial_workflow）
+  open_authoring: true
+
+# 投稿會開成 PR，由 .github/workflows/cms-auto-merge.yml 在檢查通過後自動合併
+publish_mode: editorial_workflow
 
 site_url: "https://sumi-tuan-site.pages.dev" # the URL of your site
 display_url: "https://sumi-tuan-site.pages.dev"

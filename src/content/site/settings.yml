@@ -16,6 +16,8 @@ nav:
     link: "/members.html"
   - label: "注意事項"
     link: "/notes.html"
+  - label: "後台"
+    link: "/admin/"
 footer_title: "2027 PF46須彌團"
 footer_description: "集合時間、當日行程、同行夥伴與行前提醒都整理在這裡，出發前看過一次就能安心上路。"
 footer_nav_title: "網站頁面"

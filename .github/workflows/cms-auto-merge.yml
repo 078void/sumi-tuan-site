@@ -1,0 +1,61 @@
+name: CMS auto-merge
+
+# 在「CMS PR check」通過後，若 PR 只改動內容資料夾，就自動合併到 main。
+# 這個 workflow 在 main 分支的程式碼上執行（workflow_run），不會執行 PR 裡的程式碼。
+on:
+  workflow_run:
+    workflows: ['CMS PR check']
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  merge:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Find PR and verify it only changes content
+        id: verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+
+          # 找出這個 commit 對應的開啟中 PR（發給 main）
+          PR=$(gh api "repos/$REPO/commits/$SHA/pulls" \
+            --jq '[.[] | select(.state == "open" and .base.ref == "main")] | .[0].number // empty')
+          if [ -z "$PR" ]; then
+            echo "找不到對應的 PR，略過"; echo "pr=" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+
+          # 確認 PR 目前的 head 仍是被檢查過的 commit
+          HEAD=$(gh api "repos/$REPO/pulls/$PR" --jq '.head.sha')
+          if [ "$HEAD" != "$SHA" ]; then
+            echo "PR 已有新的 commit，略過（等待新的檢查）"; echo "pr=" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+
+          # 所有改動的檔案都必須在允許的內容資料夾內
+          BAD=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].filename' \
+            | grep -vE '^(src/content/|public/images/uploads/)' || true)
+          if [ -n "$BAD" ]; then
+            echo "PR #$PR 含有不允許的檔案，不自動合併："
+            echo "$BAD"
+            echo "pr=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "pr=$PR" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Merge PR
+        if: steps.verify.outputs.pr != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh pr merge "${{ steps.verify.outputs.pr }}" --repo "$REPO" \
+            --squash --match-head-commit "${{ steps.verify.outputs.sha }}"
